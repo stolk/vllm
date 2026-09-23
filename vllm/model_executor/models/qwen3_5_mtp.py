@@ -217,6 +217,10 @@ class Qwen3_5MTP(LocalArgmaxMixin, nn.Module, SupportsMultiModal, SupportsPP):
             quant_config=self.quant_config,
             prefix=maybe_prefix(prefix, "lm_head"),
         )
+        # mark the draft head so the INT4 draft-lm_head hook can
+        # distinguish it from the target head (_vllm_prefix is not
+        # populated at process_weights_after_loading time in this build).
+        self.lm_head._hx_is_draft_head = True
         if config.tie_word_embeddings:
             self.lm_head = self.lm_head.tie_weights(self.model.embed_tokens)
 
